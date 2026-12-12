@@ -10,6 +10,7 @@ const sound = find( '#sound' );
 const query = new URLSearchParams( location.search );
 const motion = matchMedia( '(prefers-reduced-motion: reduce)' );
 const sessionKey = 'stillwater:visited:v1';
+const rememberVisit = query.get( 'remember' ) !== 'off' && ! query.has( 'intro' );
 const events = new AbortController();
 const options = { signal: events.signal };
 const audio = createSound();
@@ -20,7 +21,7 @@ let visited = false;
 
 try {
 
-	visited = sessionStorage.getItem( sessionKey ) === 'yes';
+	visited = rememberVisit && sessionStorage.getItem( sessionKey ) === 'yes';
 
 } catch { /* Storage is optional in private browsing. */ }
 
@@ -116,7 +117,9 @@ function fail( error ) {
 async function load() {
 
 	const request = query.get( 'intro' );
-	const mode = reduced() || panel() ? 'reduced' : [ 'full', 'short' ].includes( request ) ? request : visited ? 'short' : 'full';
+	let mode = visited ? 'short' : 'full';
+	if ( [ 'full', 'short' ].includes( request ) ) mode = request;
+	if ( reduced() || panel() ) mode = 'reduced';
 	document.documentElement.classList.remove( 'pending' );
 	if ( mode !== 'reduced' ) {
 
@@ -126,7 +129,7 @@ async function load() {
 	}
 
 	const progress = find( 'progress' );
-	const deadline = setTimeout( finish, 7000 );
+	const deadline = setTimeout( finish, 12000 );
 
 	try {
 
@@ -145,7 +148,7 @@ async function load() {
 		app.start( intro.hidden ? 'reduced' : mode );
 		try {
 
-			if ( ! query.has( 'intro' ) ) sessionStorage.setItem( sessionKey, 'yes' );
+			if ( rememberVisit ) sessionStorage.setItem( sessionKey, 'yes' );
 
 		} catch { /* Continue without recording the visit. */ }
 
@@ -168,7 +171,15 @@ replay.onclick = () => {
 	begin();
 	skip.focus( { preventScroll: true } );
 	setMotion( false );
-	app.start( 'full' );
+	try {
+
+		app.start( 'full' );
+
+	} catch ( error ) {
+
+		fail( error );
+
+	}
 
 };
 

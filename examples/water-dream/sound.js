@@ -3,6 +3,7 @@ export function createSound() {
 
 	let context, gain, filter, noise;
 	let enabled = false;
+	let shimmer;
 	let depth = 1;
 
 	function mix() {
@@ -35,6 +36,28 @@ export function createSound() {
 				noise.loop = true;
 				noise.connect( filter ).connect( gain ).connect( context.destination );
 				noise.start();
+				// Small, irregular upward sweeps in a quiet loop, softened by the same filter.
+				const length = context.sampleRate * 11;
+				const bubbles = context.createBuffer( 1, length, context.sampleRate );
+				const samples = bubbles.getChannelData( 0 );
+				for ( let i = 0; i < 31; i ++ ) {
+
+					const onset = Math.floor( Math.random() * ( length - context.sampleRate / 4 ) );
+					const frequency = 220 + Math.random() * 470;
+					for ( let j = 0; j < context.sampleRate / 5; j ++ ) {
+
+						const t = j / context.sampleRate;
+						samples[ onset + j ] += .062 * Math.sin( 2 * Math.PI * frequency * t * ( 1 + 2 * t ) ) * Math.exp( - 34 * t );
+
+					}
+
+				}
+
+				shimmer = context.createBufferSource();
+				shimmer.buffer = bubbles;
+				shimmer.loop = true;
+				shimmer.connect( filter );
+				shimmer.start();
 
 			}
 
@@ -61,6 +84,7 @@ export function createSound() {
 		dispose() {
 
 			noise?.stop();
+			shimmer?.stop();
 			context?.close();
 
 		}

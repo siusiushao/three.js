@@ -42,10 +42,10 @@ export function mesh( parent, geometry, material, x = 0, y = 0, z = 0 ) {
 
 }
 
-export function shapes() {
+export function shapes( detail ) {
 
 	// Fold a regular grid into a tapered leaf, with a raised midrib.
-	const leaf = new PlaneGeometry( 1, 1, 5, 12 );
+	const leaf = new PlaneGeometry( 1, 1, detail ? 5 : 3, detail ? 12 : 7 );
 	const pos = leaf.attributes.position;
 	for ( let i = 0; i < pos.count; i ++ ) {
 
@@ -85,7 +85,7 @@ export function shapes() {
 
 	return {
 		box: new BoxGeometry(), leaf,
-		ball: new SphereGeometry( 1, 14, 10 ),
+		ball: new SphereGeometry( 1, detail ? 14 : 9, detail ? 10 : 6 ),
 		rod: new CylinderGeometry( 1, 1, 1, 12 ),
 		matte: new MeshStandardMaterial( { roughness: .81 } ),
 		foliage: new MeshStandardMaterial( { map: veins, bumpMap: veins, bumpScale: .006, side: DoubleSide, roughness: .36 } )

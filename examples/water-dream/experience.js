@@ -83,13 +83,14 @@ export async function createExperience( stage, query, audio, progress, reveal, f
 		water.dispose();
 		disposeTree( world );
 		renderer.dispose();
+		delete stage.dataset.intro;
 		canvas.remove();
 
 	}
 
 	try {
 
-		const kit = shapes();
+		const kit = shapes( quality.film );
 		const apples = makeApples( kit );
 		garden = createGarden( world, kit, apples );
 		progress.value = 2;
@@ -128,7 +129,19 @@ export async function createExperience( stage, query, audio, progress, reveal, f
 		renderer.setPixelRatio( Math.min( devicePixelRatio, quality.dpr, Math.sqrt( quality.pixels / ( w * h ) ) ) );
 		renderer.setSize( w, h, false );
 		water.resize( canvas.width, canvas.height );
-		if ( ready ) draw();
+		if ( ready ) {
+
+			try {
+
+				draw();
+
+			} catch ( error ) {
+
+				fail( error );
+
+			}
+
+		}
 
 	}
 
@@ -142,6 +155,9 @@ export async function createExperience( stage, query, audio, progress, reveal, f
 		garden( time, clock );
 		studio( clock );
 		particles( time, clock, canvas.height );
+		// The settling shot is the last shadow update. The camera and caustics can
+		// keep drifting without re-rendering a shadow map for static furniture.
+		if ( time >= timing.end && renderer.shadowMap.autoUpdate ) renderer.shadowMap.needsUpdate = true;
 		renderer.shadowMap.autoUpdate = time < timing.end;
 		water.draw( world, actor.position, time, clock, focus, dive );
 
@@ -151,7 +167,7 @@ export async function createExperience( stage, query, audio, progress, reveal, f
 
 		if ( disposed || paused || document.hidden ) return;
 		frame = requestAnimationFrame( update );
-		if ( ! previous ) previous = now;
+		if ( ! previous ) previous = Math.max( now, performance.now() );
 		const delta = now - previous;
 		if ( delta < 1000 / quality.fps - 1 ) return;
 		previous = now;
@@ -190,6 +206,7 @@ export async function createExperience( stage, query, audio, progress, reveal, f
 		start( next ) {
 
 			mode = next;
+			stage.dataset.intro = mode;
 			elapsed = 0;
 			time = next === 'reduced' ? timing.end : next === 'short' ? 3.19 : 0;
 			renderer.shadowMap.needsUpdate = true;

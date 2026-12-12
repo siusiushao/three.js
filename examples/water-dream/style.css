@@ -102,7 +102,7 @@ section p:not(.label) { line-height: 1.75; color: #deebe7; margin-bottom: 1.75em
 }
 @media (max-aspect-ratio: 1/1) {
 	body:not(.loading) #stage { background-image: url(studio-portrait.webp), radial-gradient(ellipse at 70% 26%, #91cbc4, #205459 45%, #0a292f 86%); }
-	.pending body:not(.loading) #stage { background-image: url(garden.webp); }
+	.pending body:not(.loading) #stage { background-image: url(garden.webp), radial-gradient(#ffeaad, #bb9452); }
 	#home::before { background: linear-gradient(#031e28c2, transparent 20%, transparent 38%, #06242b87 60%, #041d25ed 100%); }
 	main { margin: auto 0 0; padding: min(32vh, 28svh) 0 5vh; }
 	h1 { font-size: min(15.5vw, 10vh); margin: .34em 0 .47em; }

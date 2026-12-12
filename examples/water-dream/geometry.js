@@ -107,7 +107,7 @@ export function batch( parent, kit ) {
 		if ( ! batches.has( key ) ) batches.set( key, { shape, material, items: [] } );
 
 		transform.position.set( x, y, z );
-		transform.rotation.set( rx, ry, rz, shape === kit.leaf ? 'YXZ' : 'XYZ' );
+		transform.rotation.set( rx, ry, rz, shape === kit.leaf || shape.userData.yaw ? 'YXZ' : 'XYZ' );
 		transform.scale.set( w, h, d );
 		transform.updateMatrix();
 		batches.get( key ).items.push( [ transform.matrix.clone(), new Color( tint ) ] );

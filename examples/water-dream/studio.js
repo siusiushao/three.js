@@ -3,6 +3,7 @@ import {
 	PlaneGeometry, PointLight, ShaderMaterial, Shape, ShapeGeometry, TorusGeometry
 } from 'three';
 import { batch, lathe, mesh, paint, randomStream } from './geometry.js';
+import { timing } from './timeline.js';
 
 const brass = 0xc49352, oak = 0x87553b, frame = 0x376066;
 const spines = [ 0x304843, 0x664234, 0xa59169, 0x28434c, 0x7e5646, 0x50533b, 0x938468, 0x294045 ];
@@ -244,7 +245,8 @@ export function createStudio( world, kit ) {
 
 	}
 
-	box( 0x376467, - .7, 3.02, - 3.97, 18, 9.8, .35 );
+	// The back wall stops just under the surface; above it the garden owns the frame.
+	box( 0x376467, - .7, 1.96, - 3.97, 18, 7.68, .35 );
 	for ( let i = 0; i < 26; i ++ ) board( - .62, - 1.71, i * .42 - 3.6, 14, .1, .416, 0x505a50 );
 	windowLight( room, kit, place, rand );
 
@@ -386,6 +388,13 @@ export function createStudio( world, kit ) {
 	const rim = new MeshBasicMaterial( { color: 0xd4ffef, transparent: true, opacity: .36, depthWrite: false } );
 	for ( const [ y, r ] of [[ .63, .414 ], [ .035, .31 ]] ) mesh( room, new TorusGeometry( r, .006, 6, 80 ), rim, 0, y, - .88 ).rotation.x = Math.PI / 2;
 
-	return drift;
+	// From the garden the room is lost in deep water. It joins the frame while the
+	// splash still fills the view, just before the lens goes under.
+	return ( time, clock ) => {
+
+		room.visible = time > timing.dive - .5;
+		drift( clock );
+
+	};
 
 }

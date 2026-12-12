@@ -67,6 +67,33 @@ export function createSound() {
 			return enabled;
 
 		},
+		// One impact, synthesized on demand: a broadband slap and spray, then the
+		// entrained air ringing upward in pitch as the cavity closes.
+		splash() {
+
+			if ( ! context || ! enabled ) return;
+			const rate = context.sampleRate;
+			const buffer = context.createBuffer( 1, Math.floor( rate * 1.2 ), rate );
+			const data = buffer.getChannelData( 0 );
+			for ( let i = 0; i < data.length; i ++ ) {
+
+				const t = i / rate;
+				const spray = ( Math.random() * 2 - 1 ) * ( .5 * Math.exp( - 9 * t ) + .12 * Math.exp( - 2.6 * t ) );
+				const plop = .45 * Math.sin( 2 * Math.PI * 150 * t * ( 1 + 3.2 * t ) ) * Math.exp( - 7 * t );
+				data[ i ] = spray + plop * Math.min( 1, t * 60 );
+
+			}
+
+			const source = context.createBufferSource();
+			const tone = context.createBiquadFilter();
+			const level = context.createGain();
+			tone.frequency.value = 2600;
+			level.gain.value = .22;
+			source.buffer = buffer;
+			source.connect( tone ).connect( level ).connect( context.destination );
+			source.start();
+
+		},
 		dive( value ) {
 
 			if ( value === depth ) return;

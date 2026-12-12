@@ -75,6 +75,7 @@ function reveal() {
 	const focus = document.activeElement === skip;
 	intro.hidden = true;
 	home.hidden = false;
+	document.body.classList.remove( 'loading' );
 	home.classList.add( 'entering' );
 	if ( focus ) find( 'h1' ).focus( { preventScroll: true } );
 
@@ -84,7 +85,16 @@ function finish() {
 
 	if ( ! intro.hidden ) {
 
-		app?.finish();
+		try {
+
+			app?.finish();
+
+		} catch ( error ) {
+
+			return fail( error );
+
+		}
+
 		reveal();
 
 	}
@@ -105,10 +115,12 @@ function fail( error ) {
 
 async function load() {
 
-	const mode = reduced() || panel() ? 'reduced' : query.get( 'intro' ) || ( visited ? 'short' : 'full' );
+	const request = query.get( 'intro' );
+	const mode = reduced() || panel() ? 'reduced' : [ 'full', 'short' ].includes( request ) ? request : visited ? 'short' : 'full';
+	document.documentElement.classList.remove( 'pending' );
 	if ( mode !== 'reduced' ) {
 
-		document.body.classList.add( 'loading' );
+		document.body.classList.toggle( 'loading', mode === 'full' );
 		begin();
 
 	}
@@ -118,6 +130,7 @@ async function load() {
 
 	try {
 
+		if ( query.get( 'fail' ) === 'webgl' ) throw new Error( 'Simulated WebGL failure' );
 		const { createExperience } = await import( './experience.js' );
 		progress.value = 1;
 		app = await createExperience( find( '#stage' ), query, audio, progress, reveal, fail );
@@ -125,6 +138,7 @@ async function load() {
 
 		document.body.classList.remove( 'loading' );
 		progress.hidden = true;
+		if ( reduced() ) find( '#stage' ).classList.add( 'still' );
 		find( 'footer' ).hidden = false;
 		setMotion( reduced() );
 		replay.hidden = reduced();
